@@ -1,0 +1,32 @@
+|--- tensao_dc_v <= 1076.55
+|   |--- temperatura_modulo_c <= 25.05
+|   |   |--- vento_ms <= 2.95
+|   |   |   |--- weights: [10.00, 14.00] class: 1
+|   |   |--- vento_ms >  2.95
+|   |   |   |--- weights: [8.00, 32.00] class: 1
+|   |--- temperatura_modulo_c >  25.05
+|   |   |--- hora_decimal <= 15.62
+|   |   |   |--- weights: [0.00, 188.00] class: 1
+|   |   |--- hora_decimal >  15.62
+|   |   |   |--- weights: [4.00, 27.00] class: 1
+|--- tensao_dc_v >  1076.55
+|   |--- frequencia_rede_hz <= 60.20
+|   |   |--- potencia_instalada_kwp <= 116.10
+|   |   |   |--- weights: [613.00, 154.00] class: 0
+|   |   |--- potencia_instalada_kwp >  116.10
+|   |   |   |--- weights: [3463.00, 88.00] class: 0
+|   |--- frequencia_rede_hz >  60.20
+|   |   |--- weights: [0.00, 52.00] class: 1
+
+Folhas: 7
+
+Importância das colunas:
+tensao_dc_v               0.735
+frequencia_rede_hz        0.173
+potencia_instalada_kwp    0.074
+temperatura_modulo_c      0.013
+vento_ms                  0.003
+hora_decimal              0.002
+irradiancia_poa_wm2       0.000
+temperatura_ambiente_c    0.000
+dtype: float64

@@ -1,0 +1,12 @@
+                       mae_treino  mae_teste  rmse_treino  rmse_teste  r2_treino  r2_teste  diferenca_mae
+modelo                                                                                                   
+knn K=1                     0.000      5.357        0.000       7.698      1.000     0.915          5.357
+knn K=3                     3.090      4.436        4.482       6.351      0.971     0.942          1.346
+knn K=9                     3.693      4.171        5.225       5.835      0.960     0.951          0.477
+knn K=15                    3.962      4.274        5.628       5.989      0.954     0.948          0.312
+arvore max_depth=3          5.355      5.351        7.824       7.671      0.911     0.915         -0.004
+arvore max_depth=6          3.404      3.819        5.019       5.877      0.963     0.950          0.415
+arvore max_depth=10         2.020      3.486        3.156       5.517      0.986     0.956          1.466
+arvore max_depth=None       0.000      4.039        0.000       6.157      1.000     0.945          4.039
+
+Menor MAE no teste: arvore max_depth=10

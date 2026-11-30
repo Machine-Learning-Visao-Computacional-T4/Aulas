@@ -1,0 +1,121 @@
+===== 1. Os três candidatos: baseline, KNN e árvore =====
+Modelos treinados: ['baseline', 'knn', 'arvore']
+
+===== 2. Acurácia no treino e no teste (e a armadilha do baseline) =====
+          acuracia_treino  acuracia_teste
+baseline            0.881           0.881
+knn                 0.970           0.974
+arvore              0.971           0.974
+
+O baseline nunca alerta e mesmo assim acerta 88.1%.
+
+===== 3. Matriz de confusão da árvore =====
+                 previsto_normal (0)  previsto_baixa (1)
+real_normal (0)                 1356                  10
+real_baixa (1)                    31                 154
+
+VN = 1356 | FP = 10 | FN = 31 | VP = 154
+
+===== 4. Precisão, recall e F1 da classe 1, direto da matriz =====
+Precisão = 154 / (154 + 10) = 0.939
+Recall   = 154 / (154 + 31) = 0.832
+F1       = 2 x P x R / (P + R) = 0.883
+
+===== 5. Gráfico: matrizes de confusão lado a lado =====
+Figura salva em figuras/a3_matrizes_confusao.png
+
+===== 6. classification_report da árvore =====
+              precision    recall  f1-score   support
+
+  normal (0)      0.978     0.993     0.985      1366
+   baixa (1)      0.939     0.832     0.883       185
+
+    accuracy                          0.974      1551
+   macro avg      0.958     0.913     0.934      1551
+weighted avg      0.973     0.974     0.973      1551
+
+
+===== 7. classification_report do KNN =====
+              precision    recall  f1-score   support
+
+  normal (0)      0.979     0.992     0.985      1366
+   baixa (1)      0.934     0.843     0.886       185
+
+    accuracy                          0.974      1551
+   macro avg      0.957     0.918     0.936      1551
+weighted avg      0.974     0.974     0.974      1551
+
+
+===== 8. KNN sem padronizar: a escala muda o resultado =====
+                    acuracia  recall_classe_1
+KNN sem padronizar     0.949            0.681
+KNN padronizado        0.974            0.843
+
+===== 9. Olhando os falsos negativos da árvore =====
+Intervalos de baixa performance que a árvore deixou passar: 31
+inversor
+INV-06    7
+INV-04    6
+INV-02    5
+INV-01    5
+INV-05    5
+INV-03    3
+    inversor           data_hora  irradiancia_poa_wm2  tensao_dc_v  pr_intervalo
+69    INV-04 2026-09-01 10:15:00                928.7       1140.9         0.665
+97    INV-02 2026-09-01 11:30:00               1067.4       1137.7         0.689
+109   INV-02 2026-09-01 12:00:00               1041.9       1141.8         0.653
+124   INV-05 2026-09-01 12:30:00               1064.4       1131.1         0.629
+620   INV-03 2026-09-04 09:15:00                726.8       1164.0         0.697
+672   INV-01 2026-09-04 11:30:00               1035.0       1141.6         0.693
+
+===== 10. Treino × teste: onde cada modelo começa a decorar (F1 da classe 1) =====
+modelo      parametro  f1_treino  f1_teste  diferenca
+arvore    max_depth=1      0.623     0.680     -0.057
+arvore    max_depth=2      0.703     0.740     -0.037
+arvore    max_depth=3      0.706     0.732     -0.026
+arvore    max_depth=4      0.869     0.883     -0.013
+arvore    max_depth=6      0.885     0.878      0.006
+arvore    max_depth=8      0.903     0.873      0.031
+arvore   max_depth=12      0.938     0.848      0.091
+arvore max_depth=None      1.000     0.819      0.181
+   knn  n_neighbors=1      1.000     0.793      0.207
+   knn  n_neighbors=3      0.874     0.860      0.014
+   knn  n_neighbors=5      0.866     0.886     -0.020
+   knn  n_neighbors=9      0.860     0.881     -0.021
+   knn n_neighbors=15      0.858     0.868     -0.010
+   knn n_neighbors=31      0.851     0.855     -0.004
+
+===== 11. Gráfico: F1 da classe 1 no treino e no teste =====
+Figura salva em figuras/a3_curvas_treino_teste.png
+
+===== 12. Regressão: MAE, RMSE e R² no treino e no teste =====
+               modelo  mae_treino  mae_teste  rmse_teste  r2_teste
+     baseline (média)      23.340     23.518      26.356    -0.000
+              knn K=1       0.000      5.357       7.698     0.915
+              knn K=3       3.090      4.436       6.351     0.942
+              knn K=9       3.693      4.171       5.835     0.951
+             knn K=15       3.962      4.274       5.989     0.948
+             knn K=31       4.326      4.481       6.209     0.945
+   arvore max_depth=2       7.121      7.035       9.280     0.876
+   arvore max_depth=4       4.759      4.826       7.119     0.927
+   arvore max_depth=8       2.714      3.358       5.138     0.962
+  arvore max_depth=12       1.276      3.796       5.778     0.952
+arvore max_depth=None       0.000      4.039       6.157     0.945
+
+===== 13. Onde o regressor erra: resíduo médio por inversor =====
+          residuo_medio  erro_absoluto
+inversor                              
+INV-01             0.92           2.92
+INV-02            -0.89           2.73
+INV-03            -0.53           3.15
+INV-04             0.58           2.80
+INV-05            -1.42           6.22
+INV-06             0.00           2.35
+
+===== 14. Quadro final do detector de baixa performance =====
+                    precisao_1  recall_1  f1_treino  f1_teste  alarmes_falsos  falhas_perdidas
+modelo                                                                                        
+baseline                 0.000     0.000      0.000     0.000               0              185
+knn K=9                  0.923     0.843      0.860     0.881              13               29
+arvore max_depth=4       0.939     0.832      0.869     0.883              10               31
+

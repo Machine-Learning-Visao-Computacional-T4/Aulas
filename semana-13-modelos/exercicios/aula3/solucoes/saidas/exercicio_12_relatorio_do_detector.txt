@@ -1,0 +1,8 @@
+                       precisao_1  recall_1  f1_treino  f1_teste  alarmes_falsos  falhas_perdidas
+modelo                                                                                           
+baseline                    0.000     0.000      0.000     0.000               0              185
+knn K=5                     0.934     0.843      0.866     0.886              11               29
+arvore max_depth=4          0.939     0.832      0.869     0.883              10               31
+arvore max_depth=None       0.806     0.832      1.000     0.819              37               31
+
+Figura salva em exercicios/aula3/solucoes/saidas/matrizes_detector.png

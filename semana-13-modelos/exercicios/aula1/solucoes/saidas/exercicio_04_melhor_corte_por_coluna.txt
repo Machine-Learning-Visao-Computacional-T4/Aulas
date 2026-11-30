@@ -1,0 +1,11 @@
+Gini sem nenhuma pergunta: 0.2101
+                   coluna  melhor_limite  gini_ponderado
+0             tensao_dc_v        1021.92          0.1347
+1      frequencia_rede_hz          60.34          0.1950
+2  potencia_instalada_kwp         121.50          0.1953
+3  temperatura_ambiente_c          23.90          0.2030
+4            hora_decimal          14.75          0.2033
+5    temperatura_modulo_c          26.20          0.2072
+6     irradiancia_poa_wm2         432.31          0.2092
+7                vento_ms           3.20          0.2094
+Primeira pergunta da árvore: tensao_dc_v <= 1021.92?

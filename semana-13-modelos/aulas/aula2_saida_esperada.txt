@@ -1,0 +1,122 @@
+===== 1. Vazamento: uma coluna que já contém a resposta =====
+Acurácia: 100.0%
+|--- pr_intervalo <= 0.70
+|   |--- class: 1
+|--- pr_intervalo >  0.70
+|   |--- class: 0
+
+
+===== 2. Separando o que o modelo pode ver (atributos) do que ele deve prever (rótulo) =====
+atributos: (6204, 8) | rotulos: (6204,)
+Fora do modelo (carregam a própria geração): ['potencia_ativa_kw', 'pr_intervalo']
+
+===== 3. train_test_split: 75% para treinar, 25% guardados para a prova =====
+Treino: (4653, 8) | Teste: (1551, 8)
+Primeiros índices do teste: [5887, 2385, 1628, 3840, 6060, 4613]
+
+===== 4. stratify: a mesma proporção de baixa performance nas duas partes =====
+                     proporcao_de_1
+dataset_completo             0.1193
+treino_com_stratify          0.1193
+teste_com_stratify           0.1193
+teste_sem_stratify           0.1173
+
+===== 5. random_state: mesma semente, mesma divisão =====
+Os mesmos intervalos no teste? True
+
+===== 6. Vazamento na escala: o padronizador não pode espiar o teste =====
+                        media_com_teste  media_so_treino
+irradiancia_poa_wm2             641.206          638.873
+temperatura_ambiente_c           19.794           19.790
+temperatura_modulo_c             35.865           35.791
+vento_ms                          2.795            2.797
+hora_decimal                     12.016           11.999
+potencia_instalada_kwp          122.400          122.405
+tensao_dc_v                    1149.013         1149.474
+frequencia_rede_hz               60.006           60.006
+
+===== 7. Treinando o KNN dentro de um Pipeline (padronizar + classificar) =====
+Pipeline(steps=[('standardscaler', StandardScaler()),
+                ('kneighborsclassifier', KNeighborsClassifier())])
+Intervalos guardados na memória do KNN: 4653
+Classes que ele conhece: [0, 1]
+
+===== 8. Prevendo intervalos que o modelo nunca viu =====
+     inversor  real  previsto_knn  prob_baixa_perf
+5887   INV-02     0             0              0.2
+2385   INV-04     0             0              0.0
+1628   INV-03     0             0              0.0
+3840   INV-01     0             0              0.0
+3630   INV-01     1             1              1.0
+4366   INV-05     1             1              1.0
+3976   INV-05     1             1              1.0
+5908   INV-05     1             1              1.0
+
+===== 9. Por que o KNN decidiu assim? Olhando os 5 vizinhos =====
+Intervalo consultado: ['INV-01', Timestamp('2026-09-18 13:15:00')] | real: 1
+     inversor           data_hora  irradiancia_poa_wm2  tensao_dc_v  baixa_performance  distancia
+3634   INV-05 2026-09-18 13:15:00                969.5       1128.3                  1       0.52
+3646   INV-05 2026-09-18 13:45:00                916.8       1136.2                  1       0.69
+3632   INV-03 2026-09-18 13:15:00                969.5       1133.2                  1       1.04
+3644   INV-03 2026-09-18 13:45:00                916.8       1125.7                  1       1.07
+3643   INV-02 2026-09-18 13:45:00                916.8       1130.9                  1       1.08
+
+===== 10. Treinando a árvore de decisão (sem padronizar) =====
+DecisionTreeClassifier(max_depth=4, random_state=42)
+Profundidade: 4 | Folhas: 11
+Previsões para os 8 primeiros do teste: [0, 0, 0, 0, 0, 0, 0, 0]
+
+===== 11. export_text: as perguntas que a árvore aprendeu =====
+|--- tensao_dc_v <= 1076.55
+|   |--- temperatura_modulo_c <= 25.05
+|   |   |--- class: 1
+|   |--- temperatura_modulo_c >  25.05
+|   |   |--- class: 1
+|--- tensao_dc_v >  1076.55
+|   |--- frequencia_rede_hz <= 60.20
+|   |   |--- class: 0
+|   |--- frequencia_rede_hz >  60.20
+|   |   |--- class: 1
+
+
+===== 12. plot_tree: desenhando uma árvore de profundidade 3 =====
+Figura salva em figuras/a2_arvore_profundidade3.png
+
+===== 13. feature_importances_: quais colunas a árvore mais usou =====
+tensao_dc_v               0.539
+hora_decimal              0.266
+frequencia_rede_hz        0.125
+potencia_instalada_kwp    0.053
+temperatura_modulo_c      0.012
+irradiancia_poa_wm2       0.003
+temperatura_ambiente_c    0.002
+vento_ms                  0.000
+dtype: float64
+
+===== 14. Regressão: prever a potência a partir do clima =====
+Treino: (4653, 6) | Teste: (1551, 6)
+Sem stratify: o alvo é um número, não uma classe.
+
+===== 15. Treinando KNeighborsRegressor e DecisionTreeRegressor =====
+     inversor  irradiancia  real_kw  knn_kw  arvore_kw
+5371   INV-02       1026.0   100.83   95.51      94.79
+2463   INV-04        779.2    68.57   80.73      80.80
+2505   INV-04       1024.8   109.82  101.94      99.43
+5485   INV-02        437.3    41.89   46.41      44.34
+1315   INV-02        438.9    42.41   38.98      44.34
+296    INV-03        921.5    79.04   79.93      80.47
+
+===== 16. Usando o modelo: a curva esperada para amanhã =====
+ hora_decimal  irradiancia_poa_wm2  inv01_esperado_kw
+         7.25                232.3               22.5
+         8.25                483.3               46.6
+         9.25                718.3               64.6
+        10.25                903.3               81.9
+        11.25               1014.2               87.5
+        12.25               1037.1               92.7
+        13.25                969.2               86.4
+        14.25                818.8               73.8
+        15.25                605.2               56.0
+        16.25                357.2               33.3
+Energia esperada do INV-01 no dia: 643 kWh (cada intervalo = 0,25 h)
+

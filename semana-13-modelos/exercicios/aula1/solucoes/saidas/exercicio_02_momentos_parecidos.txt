@@ -1,0 +1,8 @@
+Distância sem padronizar:
+  K=3: previsão =  62.6 kW | horas dos vizinhos de 8.75 a 15.25
+  K=5: previsão =  60.9 kW | horas dos vizinhos de 8.75 a 15.25
+  K=9: previsão =  61.5 kW | horas dos vizinhos de 8.75 a 15.25
+Distância padronizada:
+  K=3: previsão =  60.0 kW | horas dos vizinhos de 8.75 a 8.75
+  K=5: previsão =  60.7 kW | horas dos vizinhos de 8.75 a 8.75
+  K=9: previsão =  61.2 kW | horas dos vizinhos de 8.75 a 8.75

@@ -1,0 +1,21 @@
+VN = 1353 | FP = 13 | FN = 29 | VP = 156
+Precisão (à mão) = 0.923 | Recall (à mão) = 0.843 | F1 (à mão) = 0.881 | Acurácia = 0.973
+
+              precision    recall  f1-score   support
+
+  normal (0)      0.979     0.990     0.985      1366
+   baixa (1)      0.923     0.843     0.881       185
+
+    accuracy                          0.973      1551
+   macro avg      0.951     0.917     0.933      1551
+weighted avg      0.972     0.973     0.972      1551
+
+Falsos negativos por inversor:
+inversor
+INV-06    7
+INV-04    6
+INV-02    5
+INV-01    5
+INV-03    3
+INV-05    3
+PR médio desses intervalos: 0.679

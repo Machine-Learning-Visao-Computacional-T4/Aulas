@@ -1,0 +1,3 @@
+chute: mais frequente        acurácia = 0.881 | recall da classe 1 = 0.000
+chute: sorteio proporcional  acurácia = 0.790 | recall da classe 1 = 0.130
+árvore (max_depth=4)         acurácia = 0.974 | recall da classe 1 = 0.832

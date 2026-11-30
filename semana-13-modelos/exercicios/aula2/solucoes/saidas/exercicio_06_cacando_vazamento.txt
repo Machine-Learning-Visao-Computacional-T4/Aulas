@@ -1,0 +1,6 @@
+só colunas permitidas                F1 no teste = 0.873
++ potencia_ativa_kw                  F1 no teste = 0.876
++ pr_intervalo                       F1 no teste = 1.000
++ temperatura_interna_c              F1 no teste = 0.856
++ isolamento_kohm                    F1 no teste = 0.872
++ potencia / (kWp x irradiancia)     F1 no teste = 1.000

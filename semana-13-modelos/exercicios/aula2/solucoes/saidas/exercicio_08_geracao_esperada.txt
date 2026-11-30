@@ -1,0 +1,13 @@
+MAE no teste (knn): 4.17 kW
+MAE no teste (arvore): 3.36 kW
+
+Energia esperada em 01/10/2026:
+inversor  potencia_instalada_kwp  energia_knn_kwh  energia_arvore_kwh
+  INV-01                   118.8            654.8               642.8
+  INV-02                   124.2            690.8               687.6
+  INV-03                   113.4            596.5               594.8
+  INV-04                   129.6            713.9               703.7
+  INV-05                   121.5            625.6               629.1
+  INV-06                   126.9            705.2               693.8
+
+Arquivo salvo em exercicios/aula2/solucoes/saidas/energia_esperada_2026-10-01.csv

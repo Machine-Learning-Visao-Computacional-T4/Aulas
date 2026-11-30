@@ -1,0 +1,107 @@
+===== 1. Carregando os dados da Usina Serra Azul =====
+(6204, 15)
+            data_hora inversor  irradiancia_poa_wm2  temperatura_modulo_c  potencia_ativa_kw  pr_intervalo  baixa_performance
+0 2026-09-01 07:30:00   INV-01                301.7                  24.9              30.64         0.855                  0
+1 2026-09-01 07:30:00   INV-02                301.7                  24.9              31.83         0.849                  0
+2 2026-09-01 07:30:00   INV-03                301.7                  24.9              25.97         0.759                  0
+3 2026-09-01 07:30:00   INV-04                301.7                  24.9              35.46         0.907                  0
+4 2026-09-01 07:30:00   INV-05                301.7                  24.9              33.33         0.909                  0
+
+===== 2. Duas perguntas, dois tipos de alvo =====
+Pergunta 1: quanto o inversor deveria gerar? -> alvo numérico (regressão)
+count    6204.0
+mean       59.6
+std        26.3
+min        10.2
+25%        35.3
+50%        58.8
+75%        84.1
+max       110.0
+Name: potencia_ativa_kw, dtype: float64
+
+Pergunta 2: este intervalo está com baixa performance? -> alvo 0 ou 1 (classificação)
+                   intervalos  proporcao
+baixa_performance                       
+0                        5464      0.881
+1                         740      0.119
+
+===== 3. Um retrato de cada inversor =====
+          potencia_instalada_kwp  potencia_media_kw  pr_medio  baixa_performance_pct
+inversor                                                                            
+INV-01                     118.8              59.02      0.79                   4.16
+INV-02                     124.2              61.80      0.79                   3.19
+INV-03                     113.4              53.53      0.73                  20.31
+INV-04                     129.6              64.41      0.79                   3.87
+INV-05                     121.5              55.61      0.73                  37.14
+INV-06                     126.9              63.18      0.79                   2.90
+
+===== 4. Gráfico: o PR de três inversores em um dia de céu limpo =====
+Figura salva em figuras/a1_pr_tres_inversores.png
+
+===== 5. KNN na mão: procurando momentos parecidos no histórico do INV-01 =====
+      irradiancia_poa_wm2  temperatura_modulo_c  hora_decimal  potencia_ativa_kw  distancia
+1005                818.1                  42.1          9.75              71.51       2.59
+826                 818.3                  44.5         13.00              78.85       3.37
+115                 818.6                  45.5         12.25              74.73       3.84
+47                  824.8                  40.8          9.75              75.51       5.25
+493                 824.5                  43.3         14.25              75.53       5.43
+Previsão (média dos 5 vizinhos): 75.2 kW
+
+===== 6. Quem manda na distância? A coluna com a maior escala =====
+                        min     max    std
+irradiancia_poa_wm2   200.7  1090.0  289.2
+temperatura_modulo_c   12.7    59.3   11.1
+hora_decimal            7.2    16.8    2.7
+Na distância sem padronizar, 1 hora de diferença pesa o mesmo que 1 W/m² de irradiância.
+Os 5 vizinhos acima têm irradiância quase igual, mas horários de 9h45 a 14h15.
+
+===== 7. Padronizando antes de medir a distância =====
+     irradiancia_poa_wm2  temperatura_modulo_c  hora_decimal  potencia_ativa_kw  distancia_padronizada
+416                854.7                  41.9         11.00              79.23                   0.22
+819                751.7                  42.8         11.25              70.11                   0.26
+247                756.7                  39.9         11.75              62.91                   0.30
+823                784.1                  42.1         12.25              67.57                   0.31
+420                766.5                  39.2         12.00              67.99                   0.36
+Previsão (média dos 5 vizinhos): 69.6 kW
+
+===== 8. KNN na mão para classificar: os vizinhos votam =====
+     inversor  irradiancia_poa_wm2  hora_decimal  tensao_dc_v  baixa_performance
+4192   INV-05                666.6         12.00       1012.4                  1
+5392   INV-05                644.5         12.00       1010.8                  1
+6094   INV-05                737.9         12.25       1004.2                  1
+4942   INV-05                784.1         12.25       1002.8                  1
+4210   INV-05                648.8         12.75       1001.7                  1
+4918   INV-05                751.7         11.25       1000.4                  1
+6058   INV-05                782.4         10.75       1012.1                  1
+Votos: {1: 7} -> classe prevista: 1
+
+===== 9. Uma "árvore" escrita à mão pelo analista =====
+Regras do analista acertam: 96.1%
+Chutar sempre 0 (tudo normal) acerta: 88.1%
+Intervalos de baixa performance encontrados pelas regras: 539 de 740
+
+===== 10. Impureza de Gini: o quanto um grupo está misturado =====
+Gini de todos os intervalos: 0.210
+Gini de um grupo só de zeros: 0.000
+Gini de um grupo meio a meio: 0.500
+
+===== 11. Procurando o melhor corte em tensao_dc_v (o que a árvore faz) =====
+   limite  gini_ponderado
+0    1000          0.1759
+1    1040          0.1245
+2    1060          0.1234
+3    1080          0.1234
+4    1100          0.1234
+5    1120          0.1268
+Melhor pergunta: tensao_dc_v <= 1060?
+
+===== 12. Primeiro contato com o scikit-learn (e uma armadilha) =====
+KNN (K=1) acertando os intervalos que ele mesmo guardou: 99.9%
+Árvore sem limite de profundidade, nos mesmos intervalos: 99.9%
+
+===== 13. Nenhum dos dois extrapola: um inversor maior que todos =====
+   irradiancia_poa_wm2  temperatura_modulo_c  hora_decimal  potencia_instalada_kwp  previsao_knn_kw  previsao_arvore_kw
+0                800.0                  40.0          12.0                   129.6             81.6                79.9
+1                800.0                  40.0          12.0                   200.0             83.0                79.9
+Maior potência instalada no treino: 129.6 kWp
+

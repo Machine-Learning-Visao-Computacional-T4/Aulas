@@ -1,0 +1,3 @@
+sempre 0           acerto = 88.1% | baixa performance encontrada = 0 de 740 | alarmes falsos = 0
+regras da aula     acerto = 96.1% | baixa performance encontrada = 539 de 740 | alarmes falsos = 38
+regras melhoradas  acerto = 97.2% | baixa performance encontrada = 602 de 740 | alarmes falsos = 38

@@ -1,0 +1,7 @@
+Baixa performance no dataset completo: 11.93%
+
+Percentual de baixa performance no teste, em 50 divisões diferentes:
+           mean    min    max   std
+stratify                           
+False     11.76   9.67  13.54  0.84
+True      11.93  11.93  11.93  0.00
